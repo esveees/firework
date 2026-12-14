@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>for you</title>
+<meta name="claude:search" content="A pixel-art night sky: a tiny firework rocket launches from a skyline, rises with a glowing trail and bursts into a pink heart. Short message below in a retro 8-bit font. Tap the sky to watch it again.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff0f3;--fg:#2a1033;--msg:#c2185b;--pink:#ff4f8b;--night:#14122b;
+ --font:"Press Start 2P","Courier New",monospace;color-scheme:light dark;box-sizing:border-box;
+ padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0818;--fg:#ffd9e6;--msg:#ffb3cf}}
+:root[data-theme="dark"]{--bg:#0a0818;--fg:#ffd9e6;--msg:#ffb3cf}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:var(--font);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:18px 14px}
+#c{width:min(86vw,45vh,380px);aspect-ratio:3/4;image-rendering:pixelated;background:var(--night);
+ border:4px solid var(--fg);box-shadow:6px 6px 0 var(--pink);cursor:pointer}
+#c:focus-visible{outline:4px solid #ffd23f;outline-offset:4px}
+button{font:inherit;font-size:12px;color:#fff;background:#e0283c;border:4px solid var(--fg);padding:14px 26px;box-shadow:4px 4px 0 var(--fg);cursor:pointer}
+button[hidden]{display:none}
+button:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--fg)}
+button:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
+#msg{text-align:center;min-height:64px;animation:pop .4s steps(5) both}
+#msg[hidden]{display:none}
+#msg b{display:block;font-weight:400;font-size:clamp(11px,3.6vw,14px);line-height:1.6;color:var(--msg)}
+#msg small{display:block;margin-top:14px;font-size:8px;line-height:1.8;opacity:.8}
+#msg small+small{margin-top:8px}
+@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#msg{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" width="96" height="128" tabindex="0" role="button" aria-label="Replay the firework"></canvas>
+<button id="fire">fire</button>
+<div id="msg" hidden><b>i love you so much</b><small>to maryam</small><small>from nihal</small></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),msg=document.getElementById('msg'),fire=document.getElementById('fire');
+const heart=["..###...###..",".#####.#####.","#############","#############","#############",".###########.","..#########..","...#######...","....#####....",".....###.....","......#......"];
+const OX=15,OY=22,CX=47.5,CY=49.5,LAUNCH=400,BURST=1900;
+const stars=Array.from({length:34},(_,i)=>[(i*37+11)%94+1,(i*53+7)%108+1,i%4]);
+const bld=[[0,9,14],[9,7,22],[16,10,11],[26,8,18],[34,12,9],[46,8,15],[54,9,24],[63,11,12],[74,8,19],[82,14,10]];
+let P=[],S=[],start=0,shown=false,run=false;
+const ease=g=>g<.5?4*g*g*g:1-Math.pow(-2*g+2,3)/2;
+function init(){P=[];S=[];shown=false;
+ heart.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='#')return;const a=Math.random()*6.283,sp=28+Math.random()*50;
+  P.push({tx:OX+c*5,ty:OY+r*5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-12,d:Math.random()*350,s:3+(Math.random()*2|0),
+   col:(r<=1&&c>=1&&c<=3)?'#ffb3cf':(r>=6?'#c2185b':'#ff4f8b')});}));
+ for(let i=0;i<44;i++){const a=Math.random()*6.283,sp=20+Math.random()*60;S.push({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-20,col:['#ffd23f','#fff1d6','#e0283c'][i%3]});}}
+function px(a,b,w,h,col){x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),w,h)}
+const ryf=tt=>tt<LAUNCH?114:114-67*Math.pow(Math.min(1,(tt-LAUNCH)/(BURST-LAUNCH)),1.6);
+function draw(t){
+ x.globalAlpha=1;px(0,0,96,128,'#14122b');
+ stars.forEach(([a,b,k])=>{x.globalAlpha=.35+.4*Math.abs(Math.sin(t/700+k*2));px(a,b,1,1,'#fff1d6')});x.globalAlpha=1;
+ px(0,120,96,8,'#0b0a1d');bld.forEach(([a,w,h])=>{px(a,120-h,w,h,'#0b0a1d');px(a+1,122-h,1,1,'#ffd23f');if(h>16)px(a+w-2,126-h,1,1,'#ffb3cf')});
+ if(t<BURST){
+  const ry=ryf(t),wx=t<LAUNCH?0:Math.round(Math.sin(t/90)),rx=48+wx;
+  if(t<LAUNCH){px(47,118+((t/70|0)%2),2,2,['#ffd23f','#ff8a3c'][(t/90|0)%2]);}
+  else for(let i=1;i<=16;i++){const tt=t-i*28;if(tt<LAUNCH)break;
+   const y=ryf(tt)+7,xx=48+Math.round(Math.sin(tt/90)),col=i<5?'#ffd23f':i<10?'#ff8a3c':'#e0283c';
+   x.globalAlpha=1-i/18;px(xx-(i<6?0:0),y,i<6?2:1,i<6?2:1,col);px(xx+((i*7)%5)-2,y+(i%3),1,1,col);}
+  x.globalAlpha=1;
+  px(rx-1,ry+2,3,5,'#e0283c');px(rx,ry,1,1,'#fff1d6');px(rx-1,ry+1,3,1,'#fff1d6');px(rx-1,ry+4,3,1,'#ffd23f');
+  px(rx-2,ry+5,1,2,'#a8142a');px(rx+2,ry+5,1,2,'#a8142a');
+ }else{
+  const bt=(t-BURST)/1000;
+  S.forEach(s=>{if(bt>1.1)return;x.globalAlpha=Math.max(0,1-bt/1.1);px(48+s.vx*bt,50+s.vy*bt+60*bt*bt,2,2,s.col)});x.globalAlpha=1;
+  const beat=t>3700?Math.pow(Math.max(0,Math.sin((t-3700)/260)),3):0,sc=1+.07*beat;
+  P.forEach(p=>{const b=Math.min(bt,.55),be=.55*(1-Math.pow(1-b/.55,2));
+   const bx=46+p.vx*be,by=48+p.vy*be,g=Math.max(0,Math.min(1,(t-2450-p.d)/900)),e=ease(g);
+   let X=bx+(p.tx-bx)*e,Y=by+(p.ty-by)*e,s=p.s+(5-p.s)*e;
+   if(g>=1){X=CX+(p.tx+2.5-CX)*sc-2.5*sc;Y=CY+(p.ty+2.5-CY)*sc-2.5*sc;s=Math.ceil(5*sc);}
+   px(X,Y,Math.round(s),Math.round(s),p.col);});
+  if(t<BURST+70){px(0,0,96,128,'#fff1d6')}else if(t<BURST+160){x.globalAlpha=.45;px(0,0,96,128,'#ffd23f');x.globalAlpha=1}
+ }
+}
+function loop(now){if(!run)return;const t=now-start;draw(t);
+ if(t>=3800&&!shown){shown=true;msg.hidden=false;fire.hidden=false;}
+ requestAnimationFrame(loop);}
+function play(){init();msg.hidden=true;fire.hidden=true;run=true;
+ const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;start=performance.now()-(rm?3800:0);requestAnimationFrame(loop);}
+function replay(){if(!shown)return;run=false;setTimeout(play,30);}
+c.addEventListener('click',replay);
+c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();replay();}});
+fire.addEventListener('click',()=>{run=false;setTimeout(play,30);});
+draw(0);
+</script>
+</body>
+</html>
